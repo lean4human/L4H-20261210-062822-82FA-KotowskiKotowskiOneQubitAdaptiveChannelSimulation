@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-062822-82FA-KotowskiKotowskiOneQubitAdaptiveChannelSimulation",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Do there exist a round bound $R_0\\in\\mathbb{N}$ and a success lower bound $q_0>0$ with the following property? For every finite dimension $d$ and every quantum channel $\\Phi\\colon M_d(\\mathbb{C})\\to M_d(\\mathbb{C})$, there is a randomized adaptive protocol on $\\mathbb{C}^d\\otimes\\mathbb{C}^2$ with at most $R_0$ projective measurement stages on every branch, whose successful map $S$ satisfies\n$$\nS(X)=q\\,\\Phi(X)\\qquad\\text{for all }X\\in M_d(\\mathbb{C})\n$$\nfor some $q\\ge q_0$. Thus the probability $q$ is the same for every input state of the chosen channel, and the conditional output on success is exactly $\\Phi(\\rho)$ for every input state $\\rho$. The protocol and $q$ may depend on $d$ and $\\Phi$.",
+          "title": "Kotowski–Kotowski Question 6.1 on constant-round quantum channel simulation with one ancillary qubit",
+          "value": "The question asks whether classical randomness and adaptivity can make both the number of measurement rounds and the success probability independent of dimension while keeping the ancillary space to a single qubit."
+        },
+        "zh": {
+          "statement": "是否存在轮数上限 $R_0\\in\\mathbb{N}$ 和成功概率下界 $q_0>0$，使得对每个有限维数 $d$ 和每个量子信道 $\\Phi\\colon M_d(\\mathbb{C})\\to M_d(\\mathbb{C})$，都存在一个在 $\\mathbb{C}^d\\otimes\\mathbb{C}^2$ 上运行的随机自适应协议，每条分支最多进行 $R_0$ 次投影测量，且其成功映射 $S$ 对某个 $q\\ge q_0$ 满足\n$$\nS(X)=q\\,\\Phi(X)\\qquad\\text{对所有 }X\\in M_d(\\mathbb{C})\\text{ 成立。}\n$$\n对给定信道，所有输入态的成功概率均为 $q$，且对任一输入态 $\\rho$，成功后的条件输出恰为 $\\Phi(\\rho)$。协议及 $q$ 可以依赖于 $d$ 和 $\\Phi$。",
+          "title": "Kotowski–Kotowski 问题 6.1：用一个辅助量子比特在常数轮内模拟量子信道",
+          "value": "此问考察在仅有一个辅助量子比特的条件下，经典随机性和自适应操作能否使测量轮数上限与成功概率下界同时独立于系统维数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Marcin Kotowski",
+          "Michal Kotowski"
+        ],
+        "locator": "§6, Question 6.1, printed and PDF p. 23. The first paragraph under “Open problems” in §1, p. 5, restates the question.",
+        "path": "README.md",
+        "prior_credit": "Marcin Kotowski and Michal Kotowski pose Question 6.1. Proposition 6.2 of their preprint addresses measure-and-prepare channels. TrureTuring later formalized a refutation of the full universal assertion in the cited fixed declaration.",
+        "revision": "c8341264e50bc22326c0d3c117cd6e6813d076be",
+        "sha256": "0d6a03d01ba5697d184798e6f5dc90d4fd3026b4f0545bb3219b42615129bb4d"
+      },
+      "state": "preparing",
+      "target_digest": "68254fd0733e2dfa831d0e36c72b9add100941ee6ce97fe6e5431e76f7b7f888"
+    }
+  }
 }
