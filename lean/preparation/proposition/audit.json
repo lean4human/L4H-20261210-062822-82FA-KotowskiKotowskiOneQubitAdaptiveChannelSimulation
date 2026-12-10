@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "A zero-round budget is meaningful because a terminal protocol uses no measurements.",
+      "clause": "uniform-bounds",
+      "conclusion": "The single pair of constants must serve throughout the entire family of channels.",
+      "definitions": "R₀ is an integer bound on measurement stages and q₀ is a real lower bound on success.",
+      "dependencies": "Protocol leaves inhabit every budget and the target has the explicit inequalities 0 < q₀ and q₀ ≤ q.",
+      "hypotheses": "The conjunct 0 < q₀ expresses the strictly positive constant in the paper’s Ω(1).",
+      "nonvacuity": "The identity channel admits an immediate success leaf, so success is possible even with zero rounds.",
+      "quantifiers": "The existential quantifiers for both constants precede every dimension and channel quantifier.",
+      "scope_and_credit": "Question 6.1 and its introduction restatement pose the affirmative existence assertion, which is the frozen target.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Fin 0 adds only a zero matrix space, for which any successful-map equality is automatic with a success leaf and q = q₀.",
+      "clause": "channel-domain",
+      "conclusion": "The universal assertion must cover all channels in the domain, including both unital and nonunital channels.",
+      "definitions": "Channel bundles a completely positive complex-linear map and preservation of the ordinary trace on all matrices.",
+      "dependencies": "SystemMatrix uses Fin d square complex matrices and CStarMatrix supplies the matrix positivity structure.",
+      "hypotheses": "Both domain and codomain have the same dimension under the paper’s convention on page 6.",
+      "nonvacuity": "The identity map is completely positive and trace-preserving in every positive dimension.",
+      "quantifiers": "Every finite system dimension and every channel on its matrix algebra are quantified in the target.",
+      "scope_and_credit": "The channel definition follows Definition 2.1 and the equal-dimension convention stated immediately after it.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Dimension one is included and the zero matrix space adds only a vacuous equality with a trivially chosen witness.",
+      "clause": "dimension-and-channel-quantifiers",
+      "conclusion": "The protocol may use the description of its target channel when it is chosen.",
+      "definitions": "M_d of the complex numbers is the full matrix algebra on the chosen finite-dimensional system.",
+      "dependencies": "The ordered binders in wishpool_target_prop are the direct expression of these dependencies.",
+      "hypotheses": "Only the CPTP and common-dimension requirements restrict the channels in the universal quantifier.",
+      "nonvacuity": "Identity and replacement channels in positive dimension show that the class is inhabited and allows nonunital maps.",
+      "quantifiers": "For each d and each Φ, the target permits its own randomized protocol and real q after the common constants.",
+      "scope_and_credit": "The paper’s phrase every channel supplies the universal range, under the convention in Section 2.1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A qubit may be idle. A terminal unitary can be paired with a one-outcome identity measurement, with at most one extra stage.",
+      "clause": "one-qubit-workspace-and-depth",
+      "conclusion": "A protocol for a channel must realize its success map using one auxiliary qubit and bounded measurement depth.",
+      "definitions": "Workspace indexes the joint system by Fin d × Fin 2, giving exactly one additional two-dimensional factor.",
+      "dependencies": "The Workspace abbreviation fixes the dimension and the Protocol constructors enforce the branch budget.",
+      "hypotheses": "Every internal node spends one measurement stage and each of its children has the decremented budget.",
+      "nonvacuity": "A joint identity unitary and identity projector are valid at positive dimension, including for an unused ancilla.",
+      "quantifiers": "The protocol is chosen for its channel, with the earlier global measurement bound imposed on each branch.",
+      "scope_and_credit": "The constant-round interpretation is supported by the discussion of measurement rounds immediately before Question 6.1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "One deterministic seed is allowed and zero-weight seeds have no effect. Empty support cannot have total weight one.",
+      "clause": "classical-randomization",
+      "conclusion": "Pre-sampling every finite history’s conditional classical decisions reproduces the original history-averaged success map.",
+      "definitions": "A finite real simplex on the seeds gives nonnegative weights of total one and mixtureMap forms the weighted sum.",
+      "dependencies": "The finite convex hull of the compact set of tree success maps contains every average, if arbitrary seed distributions are allowed.",
+      "hypotheses": "The classical choices are independent of the input state except for their use of the observed measurement history.",
+      "nonvacuity": "The point mass on an immediate success leaf is a valid randomized protocol, including at zero depth.",
+      "quantifiers": "There is a choice of seed distribution and trees for each fixed channel under consideration.",
+      "scope_and_credit": "Classical randomization is explicit in Question 6.1 and the paper’s Proposition 6.2 uses conditional classical sampling.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero projectors give zero contributions. In positive dimension a complete PVM has at least one nonzero outcome.",
+      "clause": "projective-adaptive-nodes",
+      "conclusion": "The result selects its child and allows different subsequent joint unitaries after different measurements.",
+      "definitions": "The record fields assert self-adjoint idempotence, pairwise orthogonality and completeness of the projectors.",
+      "dependencies": "Measurement supplies the finite indexed PVM and Protocol.node stores the unitary, PVM and outcome-indexed continuation.",
+      "hypotheses": "Each node applies a joint unitary followed by a complete projective measurement on the same joint workspace.",
+      "nonvacuity": "The one-outcome identity measurement is complete and gives a valid measurement stage with trivial observational content.",
+      "quantifiers": "For each internal node the unitary and measurement are chosen and a child is assigned to every outcome.",
+      "scope_and_credit": "Question 6.1 expressly permits projective measurements and outcome-adaptive unitary operations.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With an immediate leaf the branch product is identity, so tracing the initial ancilla returns the system unchanged on success.",
+      "clause": "initial-ancilla",
+      "conclusion": "A fixed pure preparation incurs no restriction on the allowed success maps because the first joint unitary can absorb a change of ancilla basis.",
+      "definitions": "The Kraus compression from initial basis column zero to final basis row a inserts the computational vector |0⟩.",
+      "dependencies": "Fin 2 indexes the initial column and the output basis rows, and mixtureMap starts the branch operator at identity.",
+      "hypotheses": "The bound permits one two-dimensional ancillary factor, with arbitrary joint unitaries available for basis changes.",
+      "nonvacuity": "Every single qubit has a computational basis vector with index zero regardless of the system dimension.",
+      "quantifiers": "The same computational-basis initialization is used at every selected protocol seed.",
+      "scope_and_credit": "The computational-basis choice is an equivalent normalization of the single ancilla in Question 6.1, consistent with equation (36).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "False leaves contribute zero, true leaves trace away both final qubit basis components and a zero-round tree can be a leaf.",
+      "clause": "postselected-success-map",
+      "conclusion": "The unnormalized map adds the successful histories before classical averaging, so its trace on a state is the success probability.",
+      "definitions": "The branch product is updated by P times U on the left, and the final sum of K X K† terms implements partial trace.",
+      "dependencies": "Protocol.kraus fixes the ancilla input, successfulMapFrom sums tagged histories and mixtureMap applies the seed weights.",
+      "hypotheses": "Weights are probabilities, complete projectors account for all measurement outcomes and only the successful submap is retained.",
+      "nonvacuity": "A true leaf at the identity branch has unit success and returns the input system matrix.",
+      "quantifiers": "Success or failure is determined for each history, and the map sums all successful output branches for each input.",
+      "scope_and_credit": "Definition 2.3 specifies the success map convention, and the adaptive example in Proposition 6.2 allows a classical failure flag.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For positive d, trace nonincrease of the successful map yields q ≤ 1 on a density matrix. In dimension zero the equality is automatic.",
+      "clause": "exactness-and-input-independent-success",
+      "conclusion": "Taking traces on a density input gives q, and dividing the successful output by q gives the exact target state.",
+      "definitions": "The equality is between complex-linear maps on M_d, with q coerced to a complex scalar for matrix multiplication by a scalar.",
+      "dependencies": "Trace preservation, the finite Kraus expression for the submap and the linear extension from density matrices justify the stated correspondence.",
+      "hypotheses": "The actual success probability satisfies q ≥ q₀ > 0, so output normalization on success is defined.",
+      "nonvacuity": "Density matrices in positive dimension span the full complex matrix space, so exactness on every state enforces the displayed equality without shrinking the witness set.",
+      "quantifiers": "The real q is chosen with the protocol for the target channel before the universal input matrix quantifier.",
+      "scope_and_credit": "Definition 2.3 gives the exact fixed-q success semantics retained when Question 6.1 adds adaptive operations.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "d64bc0fd93e1f1046ce1fce42b3740744f8603823cfa63fd5f1819b5aaeab49e",
+  "repository": "lean4human/L4H-20261210-062822-82FA-KotowskiKotowskiOneQubitAdaptiveChannelSimulation",
+  "reviewer_operation": "site-review-FAF94Uf2lEwYHsvP446uCv2yALS6OGowzNFrzirNZMw",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The proposition accounts for the uniform positive success bound and measurement budget, the universal dimension and CPTP channel, the one-qubit adaptive projective protocol with classical randomization, and the exact input-independent success map. For a fixed dimension and budget, after deletion of zero outcomes and padding if needed, each PVM has at most 2d meaningful outcomes and there are finitely many bounded tree shapes and success flag patterns. The sets of unitaries and complete projectors are compact and their branch success maps are continuous in those entries. Consequently even an arbitrary classical mixture of such maps is in the compact convex hull in a finite-dimensional map space, so finite mixtures suffice. Finite protocol random choices after measurements can be sampled in advance for each history. Any pure initial ancilla state can be absorbed into the first unitary, and any fixed mixed initial ancilla state can be sampled from its finite pure-state decomposition. Pairing a terminal unitary with an identity measurement adds at most one stage and preserves existence of a uniform budget. Definition 2.3 uses one q for all states, and density matrices complex-linearly span the system matrix space. The zero-dimensional case admits an immediate successful leaf and imposes no additional bound. Section 6 leaves the full assertion open in the paper version cited.",
+  "source_digest": "0d6a03d01ba5697d184798e6f5dc90d4fd3026b4f0545bb3219b42615129bb4d",
+  "target_id": "proposition"
+}
