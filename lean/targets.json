@@ -24,6 +24,30 @@
           "value": "此问考察在仅有一个辅助量子比特的条件下，经典随机性和自适应操作能否使测量轮数上限与成功概率下界同时独立于系统维数。"
         }
       },
+      "review": {
+        "boundary_cases": "Dimension zero is automatic with a successful leaf and q = q₀. An immediate leaf costs zero measurements. A terminal unitary can be implemented at the cost of one identity measurement, preserving a uniform bound. For d positive, success trace enforces q ≤ 1.",
+        "correspondence": {
+          "conclusion": "The unnormalized successful map is exactly q times the target map on the whole matrix algebra. On density inputs its trace is q and its normalized output is precisely the target channel output.",
+          "correspondence": "The workspace models the system tensored with a qubit. The tree computes outcome-dependent branch products. Leaf compression and summing the final qubit basis implement the ancilla trace, and the finite convex mixture implements classical randomization.",
+          "definitions": "Definition 2.1 and the following convention specify equal-dimensional CPTP channels. Definition 2.3 fixes the input-independent exact success semantics. The §6 question extends the allowed operations to projective measurements and adaptive joint unitaries.",
+          "hypotheses": "For each finite dimension and channel the witness uses one ancillary qubit, a finite probability mixture of adaptive trees of the given uniform maximum depth and a real success probability at least the uniform positive lower bound.",
+          "reviewer": "site-review-FAF94Uf2lEwYHsvP446uCv2yALS6OGowzNFrzirNZMw",
+          "scope": "The reviewed assertion concerns all finite-dimensional channels with equal input and output dimensions under exact postselection at constant measurement depth. Proposition 6.2 gives a positive special case and the fixed TrureTuring result refutes the full affirmative assertion.",
+          "source_statement": "The frozen manuscript states the affirmative answer to Question 6.1 on page 23 and its restatement on page 5 of arXiv:2606.08784v1. The paper asks for Ω(1) success and O(1) rounds across all dimensions and channels."
+        },
+        "dependencies": "The formal target imports Mathlib and uses finite matrix algebra, completely positive maps, normalized finite convex weights and inductive finite protocols. The separate proof cites the fixed TrureTuring result with an adapter preserving the successful map.",
+        "domains": "R and d are natural numbers, while q and the lower bound are real. Channels act on full complex square matrices, and protocol operators act on the corresponding joint space of dimension 2d.",
+        "evidence": {
+          "audit_sha256": "508d2749bcdc9329ec26817a44dac5acde809fa2145a21f91fec5d29384d3ff9",
+          "owner_pull_request": 1,
+          "proposal_sha256": "d64bc0fd93e1f1046ce1fce42b3740744f8603823cfa63fd5f1819b5aaeab49e"
+        },
+        "nonvacuity": "Identity channels and a one-seed success leaf have success one. Positive success excludes the zero-success protocol, and the quantifier over all channels includes nontrivial channels for larger dimensions.",
+        "preparer": "site-publication-c8341264e50bc22326c0d3c117cd6e6813d076be",
+        "reviewer": "site-review-FAF94Uf2lEwYHsvP446uCv2yALS6OGowzNFrzirNZMw",
+        "source_sha256": "0d6a03d01ba5697d184798e6f5dc90d4fd3026b4f0545bb3219b42615129bb4d",
+        "target_digest": "68254fd0733e2dfa831d0e36c72b9add100941ee6ce97fe6e5431e76f7b7f888"
+      },
       "source": {
         "authors": [
           "Marcin Kotowski",
@@ -35,7 +59,7 @@
         "revision": "c8341264e50bc22326c0d3c117cd6e6813d076be",
         "sha256": "0d6a03d01ba5697d184798e6f5dc90d4fd3026b4f0545bb3219b42615129bb4d"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "68254fd0733e2dfa831d0e36c72b9add100941ee6ce97fe6e5431e76f7b7f888"
     }
   }
