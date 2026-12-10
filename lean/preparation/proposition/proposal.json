@@ -1,0 +1,124 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Do there exist a round bound $R_0\\in\\mathbb{N}$ and a success lower bound $q_0>0$ with the following property?",
+      "id": "uniform-bounds",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∃ R₀ : ℕ, ∃ q₀ : ℝ, 0 < q₀ ∧\n    ∀ d : ℕ, ∀ Φ : Channel d, ∃ p : RandomizedProtocol d R₀, ∃ q : ℝ,\n      q₀ ≤ q ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A quantum channel is a complex-linear, completely positive, trace-preserving map.",
+      "id": "channel-domain",
+      "lean_fragment": "/-- Complex-linear, completely positive, trace-preserving maps on the system. -/\nstructure OneQubitSimulation.Channel (d : ℕ) where\n  toCompletelyPositiveMap :\n    CompletelyPositiveMap (CStarMatrix (Fin d) (Fin d) ℂ) (CStarMatrix (Fin d) (Fin d) ℂ)\n  trace_preserving : ∀ X : CStarMatrix (Fin d) (Fin d) ℂ,\n    Matrix.trace (toCompletelyPositiveMap X) = Matrix.trace X",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every finite dimension $d$ and every quantum channel $\\Phi\\colon M_d(\\mathbb{C})\\to M_d(\\mathbb{C})$",
+      "id": "dimension-and-channel-quantifiers",
+      "lean_fragment": "  ∃ R₀ : ℕ, ∃ q₀ : ℝ, 0 < q₀ ∧\n    ∀ d : ℕ, ∀ Φ : Channel d, ∃ p : RandomizedProtocol d R₀, ∃ q : ℝ,\n      q₀ ≤ q ∧\n        ∀ X : SystemMatrix d,\n          p.mixtureMap X = (q : ℂ) •\n            CStarMatrix.ofMatrix.symm (Φ.toCompletelyPositiveMap (CStarMatrix.ofMatrix X))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "there is a randomized adaptive protocol on $\\mathbb{C}^d\\otimes\\mathbb{C}^2$ with at most $R_0$ projective measurement stages on every branch",
+      "id": "one-qubit-workspace-and-depth",
+      "lean_fragment": "abbrev OneQubitSimulation.Workspace (d : ℕ) :=\n  CStarMatrix (Fin d × Fin 2) (Fin d × Fin 2) ℂ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The protocol samples a tree from a finite classical distribution.",
+      "id": "classical-randomization",
+      "lean_fragment": "structure OneQubitSimulation.RandomizedProtocol (d R : ℕ) where\n  seeds : ℕ\n  probability : Convexity.StdSimplex ℝ (Fin seeds)\n  tree : Fin seeds → Protocol d R\n\nnoncomputable def OneQubitSimulation.RandomizedProtocol.mixtureMap {d R : ℕ}\n    (p : RandomizedProtocol d R) (X : SystemMatrix d) : SystemMatrix d :=\n  ∑ s, (p.probability.weights s : ℂ) • (p.tree s).successfulMapFrom 1 X",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At each internal node it applies a joint unitary and then a finite projective measurement. The outcome selects the next node.",
+      "id": "projective-adaptive-nodes",
+      "lean_fragment": "structure OneQubitSimulation.Measurement (d k : ℕ) where\n  projector : Fin k → Workspace d\n  selfAdjoint : ∀ o,\n    star (CStarMatrix.ofMatrix.symm (projector o)) = CStarMatrix.ofMatrix.symm (projector o)\n  idempotent : ∀ o,\n    CStarMatrix.ofMatrix.symm (projector o) * CStarMatrix.ofMatrix.symm (projector o) =\n      CStarMatrix.ofMatrix.symm (projector o)\n  orthogonal : ∀ o p, o ≠ p →\n    CStarMatrix.ofMatrix.symm (projector o) * CStarMatrix.ofMatrix.symm (projector p) = 0\n  complete : ∑ o, CStarMatrix.ofMatrix.symm (projector o) = 1\n\n/-- Each node applies a unitary and then measures. Leaves carry success flags. -/\ninductive OneQubitSimulation.Protocol (d : ℕ) : ℕ → Type\n  | leaf {R : ℕ} (success : Bool) : OneQubitSimulation.Protocol d R\n  | node {R : ℕ} (k : ℕ) (U : unitary (Workspace d))\n      (P : Measurement d k) (child : Fin k → OneQubitSimulation.Protocol d R) :\n      OneQubitSimulation.Protocol d (R + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each tree starts with one ancillary qubit in $|0\\rangle$.",
+      "id": "initial-ancilla",
+      "lean_fragment": "noncomputable def OneQubitSimulation.Protocol.kraus {d : ℕ}\n    (B : Workspace d) (a : Fin 2) : SystemMatrix d :=\n  (CStarMatrix.ofMatrix.symm B).submatrix (fun i => (i, a)) (fun j => (j, 0))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each leaf declares success or failure. The successful map is the classical average of the unnormalized contributions from the successful leaves, with the ancillary qubit traced out.",
+      "id": "postselected-success-map",
+      "lean_fragment": "noncomputable def OneQubitSimulation.Protocol.successfulMapFrom {d : ℕ} :\n    {R : ℕ} → Protocol d R → Workspace d → SystemMatrix d → SystemMatrix d\n  | _, .leaf false, _, _ => 0\n  | _, .leaf true, B, X =>\n      ∑ a : Fin 2, Protocol.kraus B a * X * (Protocol.kraus B a).conjTranspose\n  | _, .node k U P child, B, X =>\n      ∑ o : Fin k, successfulMapFrom (child o) (P.projector o * (U : Workspace d) * B) X\n\nstructure OneQubitSimulation.RandomizedProtocol (d R : ℕ) where\n  seeds : ℕ\n  probability : Convexity.StdSimplex ℝ (Fin seeds)\n  tree : Fin seeds → Protocol d R\n\nnoncomputable def OneQubitSimulation.RandomizedProtocol.mixtureMap {d R : ℕ}\n    (p : RandomizedProtocol d R) (X : SystemMatrix d) : SystemMatrix d :=\n  ∑ s, (p.probability.weights s : ℂ) • (p.tree s).successfulMapFrom 1 X",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nS(X)=q\\,\\Phi(X)\\qquad\\text{for all }X\\in M_d(\\mathbb{C})\n$$\nfor some $q\\ge q_0$. Thus the probability $q$ is the same for every input state of the chosen channel, and the conditional output on success is exactly $\\Phi(\\rho)$ for every input state $\\rho$. The protocol and $q$ may depend on $d$ and $\\Phi$.",
+      "id": "exactness-and-input-independent-success",
+      "lean_fragment": "    ∀ d : ℕ, ∀ Φ : Channel d, ∃ p : RandomizedProtocol d R₀, ∃ q : ℝ,\n      q₀ ≤ q ∧\n        ∀ X : SystemMatrix d,\n          p.mixtureMap X = (q : ℂ) •\n            CStarMatrix.ofMatrix.symm (Φ.toCompletelyPositiveMap (CStarMatrix.ofMatrix X))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-c8341264e50bc22326c0d3c117cd6e6813d076be",
+  "reading": {
+    "en": {
+      "contribution": "The Lean4Human target expresses the affirmative assertion with explicit CPTP channels, finite randomized adaptive trees and a single proportionality factor for the successful map on every input matrix.",
+      "credit": "Marcin Kotowski and Michal Kotowski posed Question 6.1 in arXiv:2606.08784v1 on 7 June 2026. Their Proposition 6.2 covers measure-and-prepare channels. The fixed TrureTuring declaration OneQubitAdaptiveSimulationRefutation.result supplies the subsequent full formal refutation.",
+      "motivation": "The paper asks whether adaptive projective measurements and classical randomness yield exact postselected simulation of general finite-dimensional channels with a single ancillary qubit, uniformly bounded rounds and uniformly positive success.",
+      "statement": "Do there exist a round bound $R_0\\in\\mathbb{N}$ and a success lower bound $q_0>0$ with the following property? For every finite dimension $d$ and every quantum channel $\\Phi\\colon M_d(\\mathbb{C})\\to M_d(\\mathbb{C})$, there is a randomized adaptive protocol on $\\mathbb{C}^d\\otimes\\mathbb{C}^2$ with at most $R_0$ projective measurement stages on every branch, whose successful map $S$ satisfies\n$$\nS(X)=q\\,\\Phi(X)\\qquad\\text{for all }X\\in M_d(\\mathbb{C})\n$$\nfor some $q\\ge q_0$. Thus the probability $q$ is the same for every input state of the chosen channel, and the conditional output on success is exactly $\\Phi(\\rho)$ for every input state $\\rho$. The protocol and $q$ may depend on $d$ and $\\Phi$.",
+      "title": "Kotowski–Kotowski Question 6.1 on constant-round quantum channel simulation with one ancillary qubit"
+    },
+    "zh": {
+      "contribution": "Lean4Human 将问题的肯定断言写为一个命题，明确建模完全正保迹信道、有限随机自适应协议树，以及在全部输入矩阵上相同的成功映射比例因子。",
+      "credit": "Marcin Kotowski 与 Michal Kotowski 在 2026 年 6 月 7 日的 arXiv:2606.08784v1 提出问题 6.1。命题 6.2 覆盖测量后制备信道。固定 TrureTuring 声明 OneQubitAdaptiveSimulationRefutation.result 给出完整形式化否证。",
+      "motivation": "原文询问是否能凭借经典随机性和自适应投影测量，以一个辅助量子比特精确模拟所有有限维等维信道，并同时保证统一轮数上限与统一正成功率下界。",
+      "statement": "是否存在轮数上限 $R_0\\in\\mathbb{N}$ 和成功概率下界 $q_0>0$，使得对每个有限维数 $d$ 和每个量子信道 $\\Phi\\colon M_d(\\mathbb{C})\\to M_d(\\mathbb{C})$，都存在一个在 $\\mathbb{C}^d\\otimes\\mathbb{C}^2$ 上运行的随机自适应协议，每条分支最多进行 $R_0$ 次投影测量，且其成功映射 $S$ 对某个 $q\\ge q_0$ 满足\n$$\nS(X)=q\\,\\Phi(X)\\qquad\\text{对所有 }X\\in M_d(\\mathbb{C})\\text{ 成立。}\n$$\n对给定信道，所有输入态的成功概率均为 $q$，且对任一输入态 $\\rho$，成功后的条件输出恰为 $\\Phi(\\rho)$。协议及 $q$ 可以依赖于 $d$ 和 $\\Phi$。",
+      "title": "Kotowski–Kotowski 问题 6.1：用一个辅助量子比特在常数轮内模拟量子信道"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-062822-82FA-KotowskiKotowskiOneQubitAdaptiveChannelSimulation",
+  "review_scope": {
+    "boundary_cases": "Dimension zero is automatic with a successful leaf and q = q₀. An immediate leaf costs zero measurements. A terminal unitary can be implemented at the cost of one identity measurement, preserving a uniform bound. For d positive, success trace enforces q ≤ 1.",
+    "correspondence": {
+      "conclusion": "The unnormalized successful map is exactly q times the target map on the whole matrix algebra. On density inputs its trace is q and its normalized output is precisely the target channel output.",
+      "correspondence": "The workspace models the system tensored with a qubit. The tree computes outcome-dependent branch products. Leaf compression and summing the final qubit basis implement the ancilla trace, and the finite convex mixture implements classical randomization.",
+      "definitions": "Definition 2.1 and the following convention specify equal-dimensional CPTP channels. Definition 2.3 fixes the input-independent exact success semantics. The §6 question extends the allowed operations to projective measurements and adaptive joint unitaries.",
+      "hypotheses": "For each finite dimension and channel the witness uses one ancillary qubit, a finite probability mixture of adaptive trees of the given uniform maximum depth and a real success probability at least the uniform positive lower bound.",
+      "reviewer": "site-review-FAF94Uf2lEwYHsvP446uCv2yALS6OGowzNFrzirNZMw",
+      "scope": "The reviewed assertion concerns all finite-dimensional channels with equal input and output dimensions under exact postselection at constant measurement depth. Proposition 6.2 gives a positive special case and the fixed TrureTuring result refutes the full affirmative assertion.",
+      "source_statement": "The frozen manuscript states the affirmative answer to Question 6.1 on page 23 and its restatement on page 5 of arXiv:2606.08784v1. The paper asks for Ω(1) success and O(1) rounds across all dimensions and channels."
+    },
+    "dependencies": "The formal target imports Mathlib and uses finite matrix algebra, completely positive maps, normalized finite convex weights and inductive finite protocols. The separate proof cites the fixed TrureTuring result with an adapter preserving the successful map.",
+    "domains": "R and d are natural numbers, while q and the lower bound are real. Channels act on full complex square matrices, and protocol operators act on the corresponding joint space of dimension 2d.",
+    "nonvacuity": "Identity channels and a one-seed success leaf have success one. Positive success excludes the zero-success protocol, and the quantifier over all channels includes nontrivial channels for larger dimensions.",
+    "preparer": "site-publication-c8341264e50bc22326c0d3c117cd6e6813d076be",
+    "reviewer": "site-review-FAF94Uf2lEwYHsvP446uCv2yALS6OGowzNFrzirNZMw",
+    "source_sha256": "0d6a03d01ba5697d184798e6f5dc90d4fd3026b4f0545bb3219b42615129bb4d",
+    "target_digest": "68254fd0733e2dfa831d0e36c72b9add100941ee6ce97fe6e5431e76f7b7f888"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Marcin Kotowski",
+      "Michal Kotowski"
+    ],
+    "locator": "§6, Question 6.1, printed and PDF p. 23. The first paragraph under “Open problems” in §1, p. 5, restates the question.",
+    "path": "README.md",
+    "prior_credit": "Marcin Kotowski and Michal Kotowski pose Question 6.1. Proposition 6.2 of their preprint addresses measure-and-prepare channels. TrureTuring later formalized a refutation of the full universal assertion in the cited fixed declaration.",
+    "revision": "c8341264e50bc22326c0d3c117cd6e6813d076be",
+    "sha256": "0d6a03d01ba5697d184798e6f5dc90d4fd3026b4f0545bb3219b42615129bb4d"
+  },
+  "source_digest": "0d6a03d01ba5697d184798e6f5dc90d4fd3026b4f0545bb3219b42615129bb4d",
+  "sources": {
+    "README.md": {
+      "sha256": "0d6a03d01ba5697d184798e6f5dc90d4fd3026b4f0545bb3219b42615129bb4d"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators CStarAlgebra ComplexOrder MatrixOrder\n\nabbrev OneQubitSimulation.SystemMatrix (d : ℕ) := Matrix (Fin d) (Fin d) ℂ\n\nabbrev OneQubitSimulation.Workspace (d : ℕ) :=\n  CStarMatrix (Fin d × Fin 2) (Fin d × Fin 2) ℂ\n\n/-- Complex-linear, completely positive, trace-preserving maps on the system. -/\nstructure OneQubitSimulation.Channel (d : ℕ) where\n  toCompletelyPositiveMap :\n    CompletelyPositiveMap (CStarMatrix (Fin d) (Fin d) ℂ) (CStarMatrix (Fin d) (Fin d) ℂ)\n  trace_preserving : ∀ X : CStarMatrix (Fin d) (Fin d) ℂ,\n    Matrix.trace (toCompletelyPositiveMap X) = Matrix.trace X\n\nopen OneQubitSimulation\n\n/-- A finite complete family of orthogonal projections on the system and its qubit. -/\nstructure OneQubitSimulation.Measurement (d k : ℕ) where\n  projector : Fin k → Workspace d\n  selfAdjoint : ∀ o,\n    star (CStarMatrix.ofMatrix.symm (projector o)) = CStarMatrix.ofMatrix.symm (projector o)\n  idempotent : ∀ o,\n    CStarMatrix.ofMatrix.symm (projector o) * CStarMatrix.ofMatrix.symm (projector o) =\n      CStarMatrix.ofMatrix.symm (projector o)\n  orthogonal : ∀ o p, o ≠ p →\n    CStarMatrix.ofMatrix.symm (projector o) * CStarMatrix.ofMatrix.symm (projector p) = 0\n  complete : ∑ o, CStarMatrix.ofMatrix.symm (projector o) = 1\n\n/-- Each node applies a unitary and then measures. Leaves carry success flags. -/\ninductive OneQubitSimulation.Protocol (d : ℕ) : ℕ → Type\n  | leaf {R : ℕ} (success : Bool) : OneQubitSimulation.Protocol d R\n  | node {R : ℕ} (k : ℕ) (U : unitary (Workspace d))\n      (P : Measurement d k) (child : Fin k → OneQubitSimulation.Protocol d R) :\n      OneQubitSimulation.Protocol d (R + 1)\n\n/-- Compression from the initial qubit basis state to a final qubit basis vector. -/\nnoncomputable def OneQubitSimulation.Protocol.kraus {d : ℕ}\n    (B : Workspace d) (a : Fin 2) : SystemMatrix d :=\n  (CStarMatrix.ofMatrix.symm B).submatrix (fun i => (i, a)) (fun j => (j, 0))\n\n/-- The sum of the successful contributions, given the preceding branch product. -/\nnoncomputable def OneQubitSimulation.Protocol.successfulMapFrom {d : ℕ} :\n    {R : ℕ} → Protocol d R → Workspace d → SystemMatrix d → SystemMatrix d\n  | _, .leaf false, _, _ => 0\n  | _, .leaf true, B, X =>\n      ∑ a : Fin 2, Protocol.kraus B a * X * (Protocol.kraus B a).conjTranspose\n  | _, .node k U P child, B, X =>\n      ∑ o : Fin k, successfulMapFrom (child o) (P.projector o * (U : Workspace d) * B) X\n\nstructure OneQubitSimulation.RandomizedProtocol (d R : ℕ) where\n  seeds : ℕ\n  probability : Convexity.StdSimplex ℝ (Fin seeds)\n  tree : Fin seeds → Protocol d R\n\nnoncomputable def OneQubitSimulation.RandomizedProtocol.mixtureMap {d R : ℕ}\n    (p : RandomizedProtocol d R) (X : SystemMatrix d) : SystemMatrix d :=\n  ∑ s, (p.probability.weights s : ℂ) • (p.tree s).successfulMapFrom 1 X\n\ndef wishpool_target_prop : Prop :=\n  ∃ R₀ : ℕ, ∃ q₀ : ℝ, 0 < q₀ ∧\n    ∀ d : ℕ, ∀ Φ : Channel d, ∃ p : RandomizedProtocol d R₀, ∃ q : ℝ,\n      q₀ ≤ q ∧\n        ∀ X : SystemMatrix d,\n          p.mixtureMap X = (q : ℂ) •\n            CStarMatrix.ofMatrix.symm (Φ.toCompletelyPositiveMap (CStarMatrix.ofMatrix X))\n",
+    "state": "preparing",
+    "target_digest": "68254fd0733e2dfa831d0e36c72b9add100941ee6ce97fe6e5431e76f7b7f888"
+  },
+  "target_id": "proposition"
+}
