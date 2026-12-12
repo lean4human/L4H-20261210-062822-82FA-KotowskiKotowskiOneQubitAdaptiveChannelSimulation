@@ -40,13 +40,18 @@ private theorem upstreamHistorySum {d R : ℕ} (t : Protocol d R)
         t.successfulMapFrom B X := by
   induction t generalizing B with
   | leaf success =>
-      cases success <;>
-        simp [upstreamTree, Protocol.successfulMapFrom, Protocol.kraus,
-          OneQubitAdaptiveSimulationRefutation.Protocol.History,
-          OneQubitAdaptiveSimulationRefutation.Protocol.historyFintype,
-          OneQubitAdaptiveSimulationRefutation.Protocol.krausFrom,
-          OneQubitAdaptiveSimulationRefutation.Protocol.succeeds,
-          OneQubitAdaptiveSimulationRefutation.Protocol.branch]
+      change (∑ h : Unit, _) = _
+      rw [Fintype.sum_unique]
+      cases success with
+      | false =>
+          change (∑ _a : Fin 2, (0 : SystemMatrix d) * X *
+            (0 : SystemMatrix d).conjTranspose) = 0
+          simp only [zero_mul, Finset.sum_const_zero]
+      | true =>
+          change (∑ a : Fin 2,
+            Protocol.kraus (1 * B) a * X * (Protocol.kraus (1 * B) a).conjTranspose) =
+              ∑ a : Fin 2, Protocol.kraus B a * X * (Protocol.kraus B a).conjTranspose
+          simp only [one_mul]
   | node k U P child ih =>
       change (∑ h : (o : Fin k) × (upstreamTree (child o)).History, ∑ a : Fin 2,
         (OneQubitAdaptiveSimulationRefutation.Protocol.node k U (upstreamMeasurement P)
